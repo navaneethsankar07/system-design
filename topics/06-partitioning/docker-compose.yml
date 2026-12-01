@@ -1,0 +1,82 @@
+services:
+  configsvr:
+    image: mongo:8.0
+    container_name: partition-config
+    command:
+      - mongod
+      - --configsvr
+      - --replSet
+      - configRS
+      - --bind_ip_all
+      - --port
+      - "27017"
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+    volumes:
+      - config_data:/data/configdb
+    networks:
+      - partition-network
+
+  shard1:
+    image: mongo:8.0
+    container_name: partition-shard1
+    command:
+      - mongod
+      - --shardsvr
+      - --replSet
+      - shard1RS
+      - --bind_ip_all
+      - --port
+      - "27017"
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+    volumes:
+      - shard1_data:/data/db
+    networks:
+      - partition-network
+
+  shard2:
+    image: mongo:8.0
+    container_name: partition-shard2
+    command:
+      - mongod
+      - --shardsvr
+      - --replSet
+      - shard2RS
+      - --bind_ip_all
+      - --port
+      - "27017"
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+    volumes:
+      - shard2_data:/data/db
+    networks:
+      - partition-network
+
+  mongos:
+    image: mongo:8.0
+    container_name: partition-router
+    command:
+      - mongos
+      - --configdb
+      - configRS/configsvr:27017
+      - --bind_ip_all
+      - --port
+      - "27017"
+    ports:
+      - "127.0.0.1:27031:27017"
+    depends_on:
+      - configsvr
+      - shard1
+      - shard2
+    networks:
+      - partition-network
+
+networks:
+  partition-network:
+    driver: bridge
+
+volumes:
+  config_data:
+  shard1_data:
+  shard2_data:
