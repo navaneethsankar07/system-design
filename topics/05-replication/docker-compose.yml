@@ -1,0 +1,66 @@
+services:
+  mongo1:
+    image: mongo:8.0
+    container_name: replication-mongo1
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "128"
+    ports:
+      - "127.0.0.1:27021:27017"
+    volumes:
+      - mongo1_data:/data/db
+    networks:
+      - replication-network
+
+  mongo2:
+    image: mongo:8.0
+    container_name: replication-mongo2
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "128"
+    ports:
+      - "127.0.0.1:27022:27017"
+    volumes:
+      - mongo2_data:/data/db
+    networks:
+      - replication-network
+
+  mongo3:
+    image: mongo:8.0
+    container_name: replication-mongo3
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "128"
+    ports:
+      - "127.0.0.1:27023:27017"
+    volumes:
+      - mongo3_data:/data/db
+    networks:
+      - replication-network
+
+networks:
+  replication-network:
+    driver: bridge
+
+volumes:
+  mongo1_data:
+  mongo2_data:
+  mongo3_data:
